@@ -10,6 +10,8 @@
 
 ![SiteLens Audit running in the terminal](assets/sitelens-running.png)
 
+![Every problem comes with the fix](assets/sitelens-fixes.png)
+
 ## What It Does
 
 `sitelens-audit` fetches a target URL safely (with SSRF protection, timeouts, redirect limits, and HTML content verification), parses the DOM with [cheerio](https://github.com/cheeriojs/cheerio), runs 14 real-world checks, and outputs a clean report in **terminal**, **JSON**, or **Markdown** format.
