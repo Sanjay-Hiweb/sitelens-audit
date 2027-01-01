@@ -145,5 +145,43 @@ export function checkPageSize(
 }
 
 export function runTransportChecks(page: FetchResult): CheckResult[] {
-  return [checkHttps(page), checkResponseTime(page), checkPageSize(page)];
+  return [checkHttps(page), checkHsts(page), checkResponseTime(page), checkPageSize(page)];
+}
+
+
+export function checkHsts(page: Pick<FetchResult, 'headers'>): CheckResult {
+  const header = page.headers['strict-transport-security'];
+  if (!header) {
+    return createCheckResult({
+      id: 'hsts', name: 'HSTS', category: 'Security', status: 'fail',
+      weight: CHECK_WEIGHTS.hsts, value: 'Not set',
+      message: 'Strict-Transport-Security header is missing.',
+      recommendation: 'Add a Strict-Transport-Security header with max-age=31536000 and includeSubDomains.',
+      details: { header: null },
+    });
+  }
+  const directives = header.toLowerCase().split(';').map((part) => part.trim());
+  const maxAgeDirective = directives.find((part) => part.startsWith('max-age='));
+  const maxAge = maxAgeDirective ? Number(maxAgeDirective.slice('max-age='.length)) : NaN;
+  const includeSubDomains = directives.includes('includesubdomains');
+  const strongMaxAge = Number.isFinite(maxAge) && maxAge >= 31536000;
+  if (strongMaxAge && includeSubDomains) {
+    return createCheckResult({
+      id: 'hsts', name: 'HSTS', category: 'Security', status: 'pass',
+      weight: CHECK_WEIGHTS.hsts, value: 'Enabled',
+      message: 'HSTS is enabled with a strong policy.',
+      recommendation: 'Keep the HSTS policy in place.',
+      details: { header, maxAge, includeSubDomains },
+    });
+  }
+  const weaknesses: string[] = [];
+  if (!strongMaxAge) weaknesses.push('max-age is missing or shorter than 31536000 seconds');
+  if (!includeSubDomains) weaknesses.push('includeSubDomains is missing');
+  return createCheckResult({
+    id: 'hsts', name: 'HSTS', category: 'Security', status: 'warn',
+    weight: CHECK_WEIGHTS.hsts, value: 'Weak policy',
+    message: `HSTS header is present but weak: ${weaknesses.join(' and ')}.`,
+    recommendation: 'Set max-age to at least 31536000 and add includeSubDomains.',
+    details: { header, maxAge: Number.isFinite(maxAge) ? maxAge : null, includeSubDomains },
+  });
 }

@@ -51,3 +51,24 @@ describe('transport checks', () => {
     expect(checkPageSize({ byteLength: 5 * 1024 * 1024, truncated: true }).status).toBe('fail');
   });
 });
+
+
+describe('checkHsts', () => {
+  it('passes with a strong HSTS policy', () => {
+    const result = checkHsts({ headers: { 'strict-transport-security': 'max-age=31536000; includeSubDomains' } });
+    expect(result.status).toBe('pass');
+    expect(result.score).toBe(4);
+  });
+
+  it('warns with a weak HSTS policy', () => {
+    const result = checkHsts({ headers: { 'strict-transport-security': 'max-age=86400' } });
+    expect(result.status).toBe('warn');
+    expect(result.score).toBe(2);
+  });
+
+  it('fails when the HSTS header is missing', () => {
+    const result = checkHsts({ headers: {} });
+    expect(result.status).toBe('fail');
+    expect(result.score).toBe(0);
+  });
+});

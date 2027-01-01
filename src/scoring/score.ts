@@ -8,10 +8,10 @@ import type {
 } from '../types.js';
 
 export const CHECK_WEIGHTS = {
-  https: 12,
+  https: 10,  hsts: 4,
   responseTime: 8,
   pageSize: 5,
-  title: 12,
+  title: 10,
   metaDescription: 10,
   h1: 8,
   viewport: 10,

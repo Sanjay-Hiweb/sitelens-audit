@@ -115,10 +115,11 @@ Grades: **A** (90–100), **B** (80–89), **C** (70–79), **D** (60–69), **F
 
 | Check | Category | Weight | Pass | Warn | Fail |
 | --- | --- | ---: | --- | --- | --- |
-| HTTPS | Security | 12 | Final URL uses `https:` | — | Final URL uses `http:` |
+| HTTPS | Security | 10 | Final URL uses `https:` | — | Final URL uses `http:` |
+ | HSTS | Security | 4 | Strict-Transport-Security header with max-age ≥ 31536000 and includeSubDomains | Header present but weak policy | Header missing |
 | Response Time | Performance | 8 | ≤ 800 ms | 801–2000 ms | > 2000 ms |
 | Page Size (HTML) | Performance | 5 | ≤ 150 KB | 150–500 KB | > 500 KB or truncated |
-| Title Tag | SEO | 12 | Single tag, 30–60 chars | Short, long, or duplicate | Missing or empty |
+| Title Tag | SEO | 10 | Single tag, 30–60 chars | Short, long, or duplicate | Missing or empty |
 | Meta Description | SEO | 10 | Single tag, 120–160 chars | Short, long, or duplicate | Missing or empty |
 | Canonical Tag | SEO | 5 | Valid `<link rel="canonical">` | Missing, invalid, or conflicting | — |
 | Open Graph Tags | SEO | 6 | All 3 core (`og:title`, `og:description`, `og:image`) | 1–2 core tags present | 0 core tags |
