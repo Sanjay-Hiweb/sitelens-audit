@@ -139,6 +139,7 @@ Grades: **A** (90–100), **B** (80–89), **C** (70–79), **D** (60–69), **F
 | `--timeout <ms>` | Request timeout in milliseconds (`500`–`60000`, default: `10000`) |
 | `--max-links <n>` | Maximum number of links to sample (`0`–`20`, default: `20`) |
 | `--no-color` | Disable ANSI colors in terminal output (also honors `NO_COLOR`) |
+| `--output <file>` | Write the selected terminal, JSON, or Markdown report to a file |
 | `-h`, `--help` | Show CLI usage and options |
 | `-v`, `--version` | Print the installed version |
 
