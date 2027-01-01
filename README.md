@@ -36,6 +36,9 @@ npx sitelens-audit https://example.com --json
 
 # GitHub-flavored Markdown (great for PR comments or docs)
 npx sitelens-audit https://example.com --markdown > report.md
+
+# Write any format to a file (JSON, Markdown or terminal output)
+npx sitelens-audit https://example.com --json --output report.json
 ```
 
 Or install it globally from [npm](https://www.npmjs.com/package/sitelens-audit):
@@ -148,6 +151,7 @@ Grades: **A** (90–100), **B** (80–89), **C** (70–79), **D** (60–69), **F
 | --- | --- |
 | `--json` | Output the full audit report as formatted JSON |
 | `--markdown`, `--md` | Output the report as GitHub-flavored Markdown |
+| `--output <file>` | Write the selected report format to a file instead of stdout, then print a one-line confirmation |
 | `--timeout <ms>` | Request timeout in milliseconds (`500`–`60000`, default: `10000`) |
 | `--max-links <n>` | Maximum number of links to sample (`0`–`20`, default: `20`) |
 | `--no-color` | Disable ANSI colors in terminal output (also honors `NO_COLOR`) |

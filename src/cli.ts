@@ -10,6 +10,7 @@ import {
   runAudit,
 } from './index.js';
 import { shouldUseColor } from './utils/colors.js';
+import { writeReportToFile } from './utils/output.js';
 
 function printHelp(): void {
   const help = `
@@ -22,6 +23,7 @@ Usage:
 Options:
   --json              Output report as JSON
   --markdown, --md    Output report as Markdown
+  --output <file>     Write the report to a file instead of stdout
   --timeout <ms>      Request timeout in milliseconds (default: 10000)
   --max-links <n>     Max links to sample for broken-link check (0-20, default: 20)
   --no-color          Disable ANSI colors in terminal output
@@ -32,6 +34,7 @@ Examples:
   npx sitelens-audit https://example.com
   npx sitelens-audit https://example.com --json
   npx sitelens-audit https://example.com --markdown > report.md
+  npx sitelens-audit https://example.com --json --output report.json
 `.trimStart();
   process.stdout.write(help);
 }
@@ -60,6 +63,7 @@ async function main(): Promise<void> {
         json: { type: 'boolean', default: false },
         markdown: { type: 'boolean', default: false },
         md: { type: 'boolean', default: false },
+        output: { type: 'string' },
         timeout: { type: 'string' },
         'max-links': { type: 'string' },
         'no-color': { type: 'boolean', default: false },
@@ -112,6 +116,13 @@ async function main(): Promise<void> {
     return;
   }
 
+  const outputFile = values.output;
+  if (outputFile !== undefined && !outputFile.trim()) {
+    process.stderr.write('Error: Invalid value for --output. Expected a file path.\n');
+    process.exitCode = 1;
+    return;
+  }
+
   try {
     const timeoutMs =
       values.timeout !== undefined
@@ -127,13 +138,18 @@ async function main(): Promise<void> {
       ...(maxLinks !== undefined ? { maxLinks } : {}),
     });
 
-    if (wantJson) {
-      process.stdout.write(`${formatJsonReport(report)}\n`);
-    } else if (wantMarkdown) {
-      process.stdout.write(formatMarkdownReport(report));
+    const useColor = outputFile === undefined && shouldUseColor(Boolean(values['no-color']));
+    const rendered = wantJson
+      ? `${formatJsonReport(report)}\n`
+      : wantMarkdown
+        ? formatMarkdownReport(report)
+        : formatTerminalReport(report, { color: useColor });
+
+    if (outputFile !== undefined) {
+      writeReportToFile(outputFile, rendered);
+      process.stdout.write(`Report written to ${outputFile}\n`);
     } else {
-      const useColor = shouldUseColor(Boolean(values['no-color']));
-      process.stdout.write(formatTerminalReport(report, { color: useColor }));
+      process.stdout.write(rendered);
     }
   } catch (err) {
     if (err instanceof AuditError) {
