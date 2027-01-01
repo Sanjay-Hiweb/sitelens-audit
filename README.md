@@ -1,6 +1,7 @@
 # SiteLens Audit
 
 [![CI](https://github.com/Sanjay-Hiweb/sitelens-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/Sanjay-Hiweb/sitelens-audit/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/sitelens-audit.svg)](https://www.npmjs.com/package/sitelens-audit)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6.svg)](https://www.typescriptlang.org/)
@@ -33,13 +34,20 @@ npx sitelens-audit https://example.com --json
 npx sitelens-audit https://example.com --markdown > report.md
 ```
 
-> **Note:** Until the package is published to the npm registry, run it from a local clone:
-> ```bash
-> git clone https://github.com/Sanjay-Hiweb/sitelens-audit.git
-> cd sitelens-audit
-> npm ci && npm run build
-> node ./dist/cli.js https://example.com
-> ```
+Or install it globally from [npm](https://www.npmjs.com/package/sitelens-audit):
+
+```bash
+npm install -g sitelens-audit
+sitelens-audit https://example.com
+```
+
+Or run it from a local clone (development):
+```bash
+git clone https://github.com/Sanjay-Hiweb/sitelens-audit.git
+cd sitelens-audit
+npm ci && npm run build
+node ./dist/cli.js https://example.com
+```
 
 ## Example Output
 
