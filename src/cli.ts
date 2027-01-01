@@ -24,6 +24,7 @@ Options:
   --markdown, --md    Output report as Markdown
   --timeout <ms>      Request timeout in milliseconds (default: 10000)
   --max-links <n>     Max links to sample for broken-link check (0-20, default: 20)
+  --fail-under <n>    Exit with code 1 if overall score is below threshold (0-100)
   --no-color          Disable ANSI colors in terminal output
   -h, --help          Show this help message
   -v, --version       Show version number
@@ -50,6 +51,20 @@ function parsePositiveInt(value: string, flagName: string, min: number, max: num
   return num;
 }
 
+function parseScoreThreshold(value: string, flagName: string): number {
+  const num = Number(value);
+  if (!value.trim() || !Number.isFinite(num)) {
+    throw new AuditError('INVALID_URL', `Invalid value "${value}" for ${flagName}. Expected a number between 0 and 100.`);
+  }
+  if (num < 0 || num > 100) {
+    throw new AuditError(
+      'INVALID_URL',
+      `Value ${num} for ${flagName} is out of range (0-100).`,
+    );
+  }
+  return num;
+}
+
 async function main(): Promise<void> {
   let parsed;
   try {
@@ -62,6 +77,7 @@ async function main(): Promise<void> {
         md: { type: 'boolean', default: false },
         timeout: { type: 'string' },
         'max-links': { type: 'string' },
+        'fail-under': { type: 'string' },
         'no-color': { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
         version: { type: 'boolean', short: 'v', default: false },
@@ -121,6 +137,10 @@ async function main(): Promise<void> {
       values['max-links'] !== undefined
         ? parsePositiveInt(values['max-links'], '--max-links', 0, 20)
         : undefined;
+    const failUnder =
+      values['fail-under'] !== undefined
+        ? parseScoreThreshold(values['fail-under'], '--fail-under')
+        : undefined;
 
     const report = await runAudit(targetUrl, {
       ...(timeoutMs !== undefined ? { timeoutMs } : {}),
@@ -134,6 +154,10 @@ async function main(): Promise<void> {
     } else {
       const useColor = shouldUseColor(Boolean(values['no-color']));
       process.stdout.write(formatTerminalReport(report, { color: useColor }));
+    }
+
+    if (failUnder !== undefined && report.score < failUnder) {
+      process.exitCode = 1;
     }
   } catch (err) {
     if (err instanceof AuditError) {
