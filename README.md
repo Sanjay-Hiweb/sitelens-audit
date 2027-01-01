@@ -8,6 +8,8 @@
 
 **Audit any website in seconds** — a strict TypeScript CLI that checks security, speed, SEO, mobile readiness, accessibility, technical files, and broken links, producing a scored report (0–100 with a letter grade) and one-line fix recommendations.
 
+![SiteLens Audit running in the terminal](assets/sitelens-running.png)
+
 ## What It Does
 
 `sitelens-audit` fetches a target URL safely (with SSRF protection, timeouts, redirect limits, and HTML content verification), parses the DOM with [cheerio](https://github.com/cheeriojs/cheerio), runs 14 real-world checks, and outputs a clean report in **terminal**, **JSON**, or **Markdown** format.
