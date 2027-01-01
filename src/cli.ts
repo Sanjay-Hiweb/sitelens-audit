@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import {
   AuditError,
@@ -63,6 +64,7 @@ async function main(): Promise<void> {
         timeout: { type: 'string' },
         'max-links': { type: 'string' },
         'no-color': { type: 'boolean', default: false },
+        output: { type: 'string' },
         help: { type: 'boolean', short: 'h', default: false },
         version: { type: 'boolean', short: 'v', default: false },
       },
@@ -127,13 +129,16 @@ async function main(): Promise<void> {
       ...(maxLinks !== undefined ? { maxLinks } : {}),
     });
 
-    if (wantJson) {
-      process.stdout.write(`${formatJsonReport(report)}\n`);
-    } else if (wantMarkdown) {
-      process.stdout.write(formatMarkdownReport(report));
+    const rendered = wantJson
+      ? `${formatJsonReport(report)}\n`
+      : wantMarkdown
+        ? formatMarkdownReport(report)
+        : formatTerminalReport(report, { color: shouldUseColor(Boolean(values['no-color'])) });
+    if (values.output !== undefined) {
+      await writeFile(values.output, rendered, 'utf8');
+      process.stdout.write(`Report written to ${values.output}\n`);
     } else {
-      const useColor = shouldUseColor(Boolean(values['no-color']));
-      process.stdout.write(formatTerminalReport(report, { color: useColor }));
+      process.stdout.write(rendered);
     }
   } catch (err) {
     if (err instanceof AuditError) {
