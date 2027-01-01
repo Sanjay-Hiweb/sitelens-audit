@@ -31,6 +31,9 @@ npx sitelens-audit https://example.com --json
 
 # GitHub-flavored Markdown (great for PR comments or docs)
 npx sitelens-audit https://example.com --markdown > report.md
+
+# CI quality gate
+npx sitelens-audit https://example.com --json --fail-under 80
 ```
 
 > **Note:** Until the package is published to the npm registry, run it from a local clone:
@@ -138,6 +141,7 @@ Grades: **A** (90–100), **B** (80–89), **C** (70–79), **D** (60–69), **F
 | `--markdown`, `--md` | Output the report as GitHub-flavored Markdown |
 | `--timeout <ms>` | Request timeout in milliseconds (`500`–`60000`, default: `10000`) |
 | `--max-links <n>` | Maximum number of links to sample (`0`–`20`, default: `20`) |
+| `--fail-under <score>` | Exit with code `1` when the score is below `score` (`0`–`100`) |
 | `--no-color` | Disable ANSI colors in terminal output (also honors `NO_COLOR`) |
 | `-h`, `--help` | Show CLI usage and options |
 | `-v`, `--version` | Print the installed version |
@@ -145,7 +149,7 @@ Grades: **A** (90–100), **B** (80–89), **C** (70–79), **D** (60–69), **F
 ### Exit Codes
 
 - `0` — Audit completed and report printed (regardless of score).
-- `1` — Invalid arguments, invalid URL, SSRF block, timeout, HTTP 4xx/5xx error, non-HTML response, or network failure.
+- `1` — Invalid arguments, invalid URL, SSRF block, timeout, HTTP 4xx/5xx error, non-HTML response, network failure, or a score below `--fail-under`.
 
 ## Programmatic Usage
 
