@@ -10,6 +10,7 @@ import {
   runAudit,
 } from './index.js';
 import { shouldUseColor } from './utils/colors.js';
+import { parseScoreThreshold } from './cli-options.js';
 
 function printHelp(): void {
   const help = `
@@ -24,6 +25,7 @@ Options:
   --markdown, --md    Output report as Markdown
   --timeout <ms>      Request timeout in milliseconds (default: 10000)
   --max-links <n>     Max links to sample for broken-link check (0-20, default: 20)
+  --fail-under <score> Exit 1 when the score is below this threshold (0-100)
   --no-color          Disable ANSI colors in terminal output
   -h, --help          Show this help message
   -v, --version       Show version number
@@ -62,6 +64,7 @@ async function main(): Promise<void> {
         md: { type: 'boolean', default: false },
         timeout: { type: 'string' },
         'max-links': { type: 'string' },
+        'fail-under': { type: 'string' },
         'no-color': { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
         version: { type: 'boolean', short: 'v', default: false },
@@ -121,6 +124,10 @@ async function main(): Promise<void> {
       values['max-links'] !== undefined
         ? parsePositiveInt(values['max-links'], '--max-links', 0, 20)
         : undefined;
+    const failUnder =
+      values['fail-under'] !== undefined
+        ? parseScoreThreshold(values['fail-under'])
+        : undefined;
 
     const report = await runAudit(targetUrl, {
       ...(timeoutMs !== undefined ? { timeoutMs } : {}),
@@ -135,6 +142,8 @@ async function main(): Promise<void> {
       const useColor = shouldUseColor(Boolean(values['no-color']));
       process.stdout.write(formatTerminalReport(report, { color: useColor }));
     }
+
+    if (failUnder !== undefined && report.score < failUnder) process.exitCode = 1;
   } catch (err) {
     if (err instanceof AuditError) {
       process.stderr.write(`Error [${err.code}]: ${err.message}\n`);
